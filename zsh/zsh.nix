@@ -1,22 +1,23 @@
 { config, pkgs, lib, ... }:
 
 # TODO:
-# - fix theme.zsh -- should be sourced, not inlined.
+# - aliases
 
 {
   home.packages = with pkgs; [
     zsh
   ];
 
-  home.file."${programs.zsh.dotDir}/theme.zsh" = {
+  home.file."${config.programs.zsh.dotDir}/theme.zsh" = {
     enable = true;
-    source = "./theme.zsh";
-  }
+    source = ./theme.zsh;
+  };
 
   programs.zsh = {
     enable = true;
     enableCompletion = true;
     autocd = true;
+
     history = {
       append = true;
       ignoreDups = true;
@@ -25,11 +26,27 @@
       size = 9999999;
       share = true;
     };
+
     autosuggestion = {
       enable = true;
     };
-    initContent = ''
-      source ${programs.zsh.dotDir}/theme.zsh
+
+    shellAliases = {
+      ls = "ls --color=auto";
+      la = "ls -a";
+      ll = "ls -la";
+      l  = "ls";
+      grep = "grep --color=auto";
+      egrep = "egrep --color=auto";
+      fgrep = "fgrep --color=auto";
+      wget = "wget -c";
+      psa = "ps auxf";
+      psgrep = "ps aux | grep -v grep | grep -i -e VSZ -e";
+      rg = "rg --sort path";
+    };
+
+    initContent = lib.mkOrder 1000 ''
+      source ${config.programs.zsh.dotDir}/theme.zsh
 
       zstyle ':fzf-tab:*' prefix ""
       zstyle ':completion:*:descriptions' format '%d'
@@ -39,6 +56,7 @@
       for i in {0..7}; do gcol+=$'\033'[37m; done
       zstyle ':fzf-tab:*' group-colors $gcol
     '';
+
     plugins = [
       {
         name = "fzf-tab";
@@ -69,5 +87,6 @@
         };
       }
     ];
+
   };
 }
